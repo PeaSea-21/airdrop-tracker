@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Crypto Airdrop Tracker</title>
+    <style>
+        :root {
+            --neon-blue: #0ff0fc;
+            --neon-pink: #ff00ff;
+            --neon-purple: #8a2be2;
+            --dark-bg: #121212;
+            --card-bg: #1e1e1e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin: 20px 0 40px;
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-pink));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .project-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .project-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple), var(--neon-pink));
+            z-index: -1;
+            border-radius: 12px;
+            animation: borderAnimation 3s linear infinite;
+            background-size: 400% 400%;
+        }
+
+        @keyframes borderAnimation {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .project-name {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--neon-blue);
+        }
+
+        .project-status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .status-ongoing {
+            background-color: rgba(0, 255, 255, 0.2);
+            color: var(--neon-blue);
+        }
+
+        .status-completed {
+            background-color: rgba(0, 255, 0, 0.2);
+            color: lime;
+        }
+
+        .status-claimed {
+            background-color: rgba(255, 0, 255, 0.2);
+            color: var(--neon-pink);
+        }
+
+        .section-title {
+            font-size: 1rem;
+            color: var(--neon-purple);
+            margin: 15px 0 5px;
+        }
+
+        .actions-list {
+            list-style-type: none;
+            margin-bottom: 15px;
+        }
+
+        .actions-list li {
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .notes {
+            width: 100%;
+            min-height: 60px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            padding: 10px;
+            color: white;
+            resize: vertical;
+        }
+
+        .add-project {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+        }
+
+        .add-btn {
+            background: linear-gradient(45deg, var(--neon-purple), var(--neon-pink));
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 15px rgba(138, 43, 226, 0.5);
+        }
+
+        .add-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 20px rgba(138, 43, 226, 0.7);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--neon-blue);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            color: white;
+        }
+
+        .submit-btn {
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple));
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>My Crypto Airdrop Tracker</h1>
+        
+        <div class="projects-grid" id="projectsContainer">
+            <!-- Projects will be added here dynamically -->
+        </div>
+        
+        <div class="add-project">
+            <button class="add-btn" id="addProjectBtn">+ Add New Project</button>
+        </div>
+    </div>
+
+    <!-- Add Project Modal -->
+    <div class="modal" id="addProjectModal">
+        <div class="modal-content">
+            <button class="close-btn" id="closeModalBtn">&times;</button>
+            <h2>Add New Project</h2>
+            <form id="projectForm">
+                <div class="form-group">
+                    <label for="projectName">Project Name</label>
+                    <input type="text" id="projectName" required>
+                </div>
+                <div class="form-group">
+                    <label for="projectStatus">Status</label>
+                    <select id="projectStatus" required>
+                        <option value="ongoing">Ongoing</option>
+                        <option value="completed">Completed</option>
+                        <option value="claimed">Claimed</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="projectAction">Add Action</label>
+                    <input type="text" id="projectAction" placeholder="e.g. Completed testnet interaction">
+                </div>
+                <div class="form-group">
+                    <label for="projectNotes">Notes</label>
+                    <textarea class="notes" id="projectNotes" rows="3"></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Add Project</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Sample initial projects
+        const initialProjects = [
+            {
+                name: "SENT",
+                status: "ongoing",
+                actions: ["Completed testnet interaction", "Submitted wallet address"],
+                notes: "Waiting for token distribution."
+            },
+            {
+                name: "KOGE",
+                status: "completed",
+                actions: ["Completed all tasks", "Verified eligibility"],
+                notes: "Claim period starts next week."
+            },
+            {
+                name: "ARTX",
+                status: "claimed",
+                actions: ["Claimed tokens", "Transferred to wallet"],
+                notes: "Sold 50% at ATH."
+            },
+            {
+                name: "AIO",
+                status: "ongoing",
+                actions: ["Completed phase 1 tasks"],
+                notes: "Need to complete phase 2."
+            }
+        ];
+
+        // DOM Elements
+        const projectsContainer = document.getElementById('projectsContainer');
+        const addProjectBtn = document.getElementById('addProjectBtn');
+        const addProjectModal = document.getElementById('addProjectModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const projectForm = document.getElementById('projectForm');
+
+        // Load projects from localStorage or use initial projects
+        let projects = JSON.parse(localStorage.getItem('airdropProjects')) || initialProjects;
+
+        // Render projects
+        function renderProjects() {
+            projectsContainer.innerHTML = '';
+            projects.forEach((project, index) => {
+                const projectCard = document.createElement('div');
+                projectCard.className = 'project-card';
+                
+                // Status class
+                let statusClass = '';
+                let statusText = '';
+                switch(project.status) {
+                    case 'ongoing':
+                        statusClass = 'status-ongoing';
+                        statusText = 'Ongoing';
+                        break;
+                    case 'completed':
+                        statusClass = 'status-completed';
+                        statusText = 'Completed';
+                        break;
+                    case 'claimed':
+                        statusClass = 'status-claimed';
+                        statusText = 'Claimed';
+                        break;
+                }
+                
+                // Actions list
+                let actionsHtml = '';
+                if (project.actions && project.actions.length > 0) {
+                    actionsHtml = project.actions.map(action => `<li>${action}</li>`).join('');
+                }
+                
+                projectCard.innerHTML = `
+                    <h3 class="project-name">${project.name}</h3>
+                    <span class="project-status ${statusClass}">${statusText}</span>
+                    
+                    <h4 class="section-title">My Actions</h4>
+                    <ul class="actions-list">${actionsHtml}</ul>
+                    
+                    <h4 class="section-title">Notes</h4>
+                    <textarea class="notes" data-index="${index}">${project.notes || ''}</textarea>
+                `;
+                
+                projectsContainer.appendChild(projectCard);
+            });
+            
+            // Add event listeners to notes textareas
+            document.querySelectorAll('.notes').forEach(textarea => {
+                textarea.addEventListener('change', (e) => {
+                    const index = e.target.getAttribute('data-index');
+                    projects[index].notes = e.target.value;
+                    saveProjects();
+                });
+            });
+        }
+
+        // Save projects to localStorage
+        function saveProjects() {
+            localStorage.setItem('airdropProjects', JSON.stringify(projects));
+        }
+
+        // Add new project
+        function addProject(name, status, action, notes) {
+            const newProject = {
+                name,
+                status,
+                actions: action ? [action] : [],
+                notes: notes || ''
+            };
+            projects.push(newProject);
+            saveProjects();
+            renderProjects();
+        }
+
+        // Event listeners
+        addProjectBtn.addEventListener('click', () => {
+            addProjectModal.style.display = 'flex';
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            addProjectModal.style.display = 'none';
+        });
+
+        projectForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('projectName').value;
+            const status = document.getElementById('projectStatus').value;
+            const action = document.getElementById('projectAction').value;
+            const notes = document.getElementById('projectNotes').value;
+            
+            addProject(name, status, action, notes);
+            
+            // Reset form
+            projectForm.reset();
+            addProjectModal.style.display = 'none';
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === addProjectModal) {
+                addProjectModal.style.display = 'none';
+            }
+        });
+
+        // Initial render
+        renderProjects();
+    </script>
+</body>
+</html>
